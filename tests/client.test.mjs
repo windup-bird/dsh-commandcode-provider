@@ -24,11 +24,25 @@ test('client bundle registers a provider-card slot on the Models page', () => {
         return React;
     });
     assert.equal(exports.NS, 'commandcode');
-    assert.deepEqual(Array.from(exports.inject), ['slots', 'remote', 'remote.credentials', 'remote.llm']);
+    assert.deepEqual(Array.from(exports.inject), ['slots', 'locale', 'remote', 'remote.credentials', 'remote.llm']);
 
     const saved = [];
     const cleared = [];
+    const dictionaries = {};
     const ctx = {
+        effect(fn) {
+            const dispose = fn();
+            if (typeof dispose === 'function') dispose();
+        },
+        locale: {
+            register(ns, dicts) {
+                dictionaries[ns] = dicts;
+                return () => {};
+            },
+            bind(ns) {
+                return (key) => dictionaries[ns]?.zh?.[key] ?? key;
+            },
+        },
         remote: {
             credentials: {
                 set: async (ref, value) => {
@@ -80,8 +94,10 @@ test('client bundle registers a provider-card slot on the Models page', () => {
             ...actions,
         }),
     );
-    assert.match(markup, /Command Code API key/);
-    assert.match(markup, /Save/);
-    assert.match(markup, /not configured/);
-    assert.match(markup, /Paste an API key above/);
+    assert.match(markup, /Command Code API Key/);
+    assert.match(markup, /保存/);
+    assert.match(markup, /未配置/);
+    assert.match(markup, /在上方填入 API Key/);
+    assert.ok(dictionaries.commandCodeProvider.zh !== undefined);
+    assert.ok(dictionaries.commandCodeProvider.en !== undefined);
 });

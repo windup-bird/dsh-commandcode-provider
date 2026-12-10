@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Command Code provider",
+    "description": "Adds one Command Code route to the Models page: API key or browser login, a live plan-filtered model catalog, and the /alpha/generate gateway for every plan including Go."
+  }
+}
