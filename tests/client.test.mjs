@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import React from 'react';
+import ReactDOM from 'react-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 test('client bundle registers a provider-card slot on the Models page', () => {
@@ -19,15 +20,15 @@ test('client bundle registers a provider-card slot on the Models page', () => {
     vm.runInContext(code, context, { filename: 'lib/client.js' });
     assert.equal(loaded.id, 'dsh-commandcode-provider');
 
+    const modules = { react: React, 'react-dom': ReactDOM };
     const exports = loaded.factory((request) => {
-        assert.equal(request, 'react');
-        return React;
+        assert.ok(Object.hasOwn(modules, request), `unexpected require: ${request}`);
+        return modules[request];
     });
     assert.equal(exports.NS, 'commandcode');
     assert.deepEqual(Array.from(exports.inject), ['slots', 'locale', 'remote', 'remote.credentials', 'remote.llm']);
 
     const saved = [];
-    const cleared = [];
     const dictionaries = {};
     const ctx = {
         effect(fn) {
@@ -47,10 +48,6 @@ test('client bundle registers a provider-card slot on the Models page', () => {
             credentials: {
                 set: async (ref, value) => {
                     saved.push([ref, value]);
-                    return { ok: true };
-                },
-                unset: async (ref) => {
-                    cleared.push(ref);
                     return { ok: true };
                 },
             },
@@ -77,27 +74,39 @@ test('client bundle registers a provider-card slot on the Models page', () => {
     const actions = ctx.slots.registered.meta.inject();
     void actions.setCredential('COMMANDCODE_API_KEY', 'user_test');
     assert.deepEqual(saved, [['COMMANDCODE_API_KEY', 'user_test']]);
-    void actions.unsetCredential('COMMANDCODE_API_KEY');
-    assert.deepEqual(cleared, ['COMMANDCODE_API_KEY']);
 
+    const props = {
+        provider: {
+            provider: 'commandcode',
+            displayName: 'Command Code',
+            settingsNs: 'commandcode-provider',
+            settingsPath: [],
+            nativeAuth: { env: ['COMMANDCODE_API_KEY'], oauth: true },
+        },
+        configured: true,
+        ...actions,
+    };
     const markup = renderToStaticMarkup(
-        React.createElement(ctx.slots.registered.component, {
-            provider: {
-                provider: 'commandcode',
-                displayName: 'Command Code',
-                settingsNs: 'commandcode-provider',
-                settingsPath: [],
-                nativeAuth: { env: ['COMMANDCODE_API_KEY'], oauth: true },
-            },
-            configured: true,
-            keyConfigured: false,
-            ...actions,
-        }),
+        React.createElement(ctx.slots.registered.component, { ...props, keyConfigured: false }),
     );
+    // The card is the provider editor body: key and catalog are shown directly
+    // and there is no second fold inside the editor.
+    assert.doesNotMatch(markup, /<details/);
     assert.match(markup, /Command Code API Key/);
-    assert.match(markup, /保存/);
     assert.match(markup, /未配置/);
-    assert.match(markup, /在上方填入 API Key/);
+    assert.match(markup, /模型/);
+    assert.match(markup, /刷新/);
+    assert.match(markup, /保存/);
+    assert.doesNotMatch(markup, /清除/);
+
+    const configuredMarkup = renderToStaticMarkup(
+        React.createElement(ctx.slots.registered.component, { ...props, keyConfigured: true }),
+    );
+    assert.match(configuredMarkup, /已配置，粘贴新的 Key 可替换/);
+    assert.match(configuredMarkup, /刷新/);
+    assert.match(configuredMarkup, /加载中/);
+    assert.doesNotMatch(configuredMarkup, /清除/);
+
     assert.ok(dictionaries.commandCodeProvider.zh !== undefined);
     assert.ok(dictionaries.commandCodeProvider.en !== undefined);
 });
