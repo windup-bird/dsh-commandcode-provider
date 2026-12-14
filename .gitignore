@@ -1,3 +1,25 @@
+# Dependencies — only present if the package was installed from a tarball or
+# the registry instead of being linked into the profile.
 node_modules/
+
+# Package manager logs and pack artifacts
+*.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-error.log*
 *.tgz
+
+# Local environment and secrets
+.env
+.env.*
+
+# OS and editor metadata
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Test and coverage output
+coverage/
+*.lcov

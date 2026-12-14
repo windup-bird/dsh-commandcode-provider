@@ -1,8 +1,18 @@
 {
   "name": "dsh-commandcode-provider",
-  "version": "0.1.0",
-  "description": "Command Code provider for dsh: browser login, API key, live model catalog, and the /alpha/generate gateway for every plan including Go",
+  "version": "0.2.0",
+  "description": "Command Code provider for dsh: API key or browser login, a live plan-filtered model catalog, and the /alpha/generate gateway for every plan including Go",
   "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "commandcode",
+    "command-code",
+    "llm-provider"
+  ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "exports": {
@@ -26,16 +36,6 @@
     "LICENSE",
     "NOTICE"
   ],
-  "keywords": [
-    "dsh",
-    "dsh-plugin",
-    "dsh-bundle",
-    "deepseek-harness",
-    "commandcode",
-    "command-code",
-    "llm-provider"
-  ],
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/windup-bird/dsh-commandcode-provider.git"
@@ -44,53 +44,45 @@
     "access": "public"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0"
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
-    "compatibility": {
-      "dsh": ">=0.2.2-rc.1 <0.3",
-      "dshReleases": {
-        "0.2.2-rc.1": "compatible"
-      },
-      "profiles": [
-        "web"
-      ]
-    },
     "client": {
+      "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-settings-models",
         "@deepseek-ai/dsh-api-remotes"
-      ],
-      "platform": "web"
+      ]
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.0.1 <5",
-    "@deepseek-ai/dsh-attachment": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/dsh-credentials": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/dsh-launch-environment": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/dsh-timeout": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/dsh-util-values": ">=0.2.0-rc.2 <0.3",
-    "@deepseek-ai/schemastery": "^3.18.3"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-attachment": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-credentials": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-launch-environment": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-timeout": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/dsh-util-values": ">=0.3.0-rc.1 <0.4.0",
+    "@deepseek-ai/schemastery": "^3.20.0"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-attachment": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-launch-environment": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-timeout": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-util-values": "0.2.2-rc.1",
-    "@deepseek-ai/schemastery": "^3.19.0",
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-attachment": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-launch-environment": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-timeout": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-util-values": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.20.0",
     "@types/node": "^22.20.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "scripts": {
     "check": "node --check lib/index.js && node --check lib/adapter.js && node --check lib/protocol.js && node --check lib/models.js && node --check lib/oauth.js && node --check lib/web.js && node --check lib/client.js",
